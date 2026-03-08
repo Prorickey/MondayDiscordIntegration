@@ -7,7 +7,7 @@ function requireEnv(name: string): string {
 export const config = {
   monday: {
     apiKey: requireEnv("MONDAY_API_KEY"),
-    webhookSecret: requireEnv("MONDAY_WEBHOOK_SECRET"),
+    webhookSecret: process.env.MONDAY_WEBHOOK_SECRET ?? "",
     boardId: requireEnv("MONDAY_BOARD_ID"),
     statusColumnId: requireEnv("MONDAY_STATUS_COLUMN_ID"),
     dateColumnId: requireEnv("MONDAY_DATE_COLUMN_ID"),

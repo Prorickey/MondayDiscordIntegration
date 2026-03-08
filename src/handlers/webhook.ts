@@ -63,11 +63,13 @@ export async function handleWebhook(c: Context): Promise<Response> {
     return c.json({ challenge: payload.challenge });
   }
 
-  // Verify HMAC signature
-  const signature = c.req.header("x-monday-signature") ?? "";
-  if (!verifySignature(rawBody, signature)) {
-    console.error("Webhook signature verification failed");
-    return c.json({ error: "Unauthorized" }, 401);
+  // Verify HMAC signature only if a secret is configured
+  if (config.monday.webhookSecret) {
+    const signature = c.req.header("x-monday-signature") ?? "";
+    if (!verifySignature(rawBody, signature)) {
+      console.error("Webhook signature verification failed");
+      return c.json({ error: "Unauthorized" }, 401);
+    }
   }
 
   const ev = payload.event;
@@ -94,13 +96,12 @@ export async function handleWebhook(c: Context): Promise<Response> {
   };
 
   try {
-    if (ev.type === "create_pulse") {
-      // Monday embeds item data in the event for create_pulse
+    if (ev.type === "create_item" || ev.type === "create_pulse") {
       const item = ev.item ?? buildFakeItem(itemId, groupId, ev.pulseName ?? "New Item");
       const embed = buildNewItemEmbed(baseEvent, item);
       await sendEmbed(webhookUrl, embed);
-    } else if (ev.type === "change_column_value") {
-      if (ev.columnId === config.monday.statusColumnId) {
+    } else if (ev.type === "change_status_column_value" || ev.type === "change_column_value") {
+      if (ev.type === "change_status_column_value" || ev.columnId === config.monday.statusColumnId) {
         const newText = ev.value?.label?.text ?? "";
         const prevText = (ev.previousValue as { label?: { text?: string } })?.label?.text ?? "";
         const item = ev.item ?? buildFakeItem(itemId, groupId, ev.pulseName ?? "Item");

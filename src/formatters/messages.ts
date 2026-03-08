@@ -147,7 +147,7 @@ export function buildWeeklyDigestEmbed(
 
 // Shared event shape passed from webhook handler
 export interface WebhookEvent {
-  type: "create_pulse" | "change_column_value" | "create_update";
+  type: "create_item" | "create_pulse" | "change_status_column_value" | "change_column_value" | "create_update";
   itemId: string;
   boardId: string;
   boardName?: string;

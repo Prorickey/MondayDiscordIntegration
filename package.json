@@ -6,7 +6,8 @@
     "start": "bun run src/server.ts",
     "dev": "bun --watch src/server.ts",
     "daily": "bun run src/jobs/dailyReminder.ts",
-    "weekly": "bun run src/jobs/weeklyReminder.ts"
+    "weekly": "bun run src/jobs/weeklyReminder.ts",
+    "setup-webhooks": "bun run src/scripts/setupWebhooks.ts"
   },
   "dependencies": {
     "@hono/node-server": "^1.13.7",
