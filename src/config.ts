@@ -13,6 +13,7 @@ export const config = {
     dateColumnId: requireEnv("MONDAY_DATE_COLUMN_ID"),
   },
   statusChannelWebhook: process.env.STATUS_CHANNEL_DISCORD_WEBHOOK ?? "",
+  webhookToken: process.env.WEBHOOK_TOKEN ?? "",
   port: parseInt(process.env.PORT ?? "3000", 10),
 };
 

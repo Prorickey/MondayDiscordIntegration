@@ -48,11 +48,15 @@ async function createWebhook(url: string, event: string): Promise<string> {
 }
 
 async function run(): Promise<void> {
-  const url = process.argv[2];
-  if (!url) {
+  const baseUrl = process.argv[2];
+  if (!baseUrl) {
     console.error("Usage: bun run src/scripts/setupWebhooks.ts https://yourserver.com/webhook");
     process.exit(1);
   }
+
+  const url = config.webhookToken
+    ? `${baseUrl}?token=${encodeURIComponent(config.webhookToken)}`
+    : baseUrl;
 
   console.log(`Setting up webhooks for board ${config.monday.boardId} → ${url}\n`);
 

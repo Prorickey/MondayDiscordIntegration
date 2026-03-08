@@ -63,6 +63,15 @@ export async function handleWebhook(c: Context): Promise<Response> {
     return c.json({ challenge: payload.challenge });
   }
 
+  // Verify token query param if configured
+  if (config.webhookToken) {
+    const token = new URL(c.req.url).searchParams.get("token");
+    if (token !== config.webhookToken) {
+      console.error("Webhook token verification failed");
+      return c.json({ error: "Unauthorized" }, 401);
+    }
+  }
+
   // Verify HMAC signature only if a secret is configured
   if (config.monday.webhookSecret) {
     const signature = c.req.header("x-monday-signature") ?? "";
