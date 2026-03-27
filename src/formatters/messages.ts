@@ -4,10 +4,6 @@ import { extractColumnText } from "../services/monday.ts";
 import { config } from "../config.ts";
 
 // Colors
-const COLOR_NEW = 0x57f287;       // green
-const COLOR_STATUS = 0x5865f2;    // blue
-const COLOR_COMMENT = 0xfee75c;   // yellow
-const COLOR_DUE_DATE = 0xed4245;  // orange-red
 const COLOR_DAILY = 0xff9f1a;     // orange
 const COLOR_WEEKLY = 0x5865f2;    // blue
 
@@ -28,77 +24,6 @@ function formatAssignees(item: MondayItem): string {
   const cv = item.column_values.find((c) => c.id === "person");
   if (!cv?.text) return "Unassigned";
   return cv.text;
-}
-
-export function buildNewItemEmbed(event: WebhookEvent, item: MondayItem): DiscordEmbed {
-  const status = extractColumnText(item, config.monday.statusColumnId);
-  const due = extractColumnText(item, config.monday.dateColumnId);
-  const assignees = formatAssignees(item);
-
-  return {
-    title: `New Item: "${item.name}"`,
-    description: `Board: ${event.boardName ?? ""}  |  Group: ${item.group.title}`,
-    color: COLOR_NEW,
-    fields: [
-      ...(status ? [{ name: "Status", value: status, inline: true }] : []),
-      { name: "Assigned to", value: assignees, inline: true },
-      ...(due ? [{ name: "Due", value: formatDiscordDate(due), inline: true }] : []),
-    ],
-    url: mondayItemUrl(item.id),
-    timestamp: new Date().toISOString(),
-  };
-}
-
-export function buildStatusChangedEmbed(event: WebhookEvent, item: MondayItem): DiscordEmbed {
-  const due = extractColumnText(item, config.monday.dateColumnId);
-  const assignees = formatAssignees(item);
-
-  return {
-    title: `Status Changed: "${item.name}"`,
-    description: `Board: ${event.boardName ?? ""}  |  Group: ${item.group.title}`,
-    color: COLOR_STATUS,
-    fields: [
-      { name: "New Status", value: event.newValue ?? "—", inline: true },
-      { name: "Previous Status", value: event.previousValue ?? "—", inline: true },
-      { name: "Assigned to", value: assignees, inline: true },
-      ...(due ? [{ name: "Due", value: formatDiscordDate(due), inline: true }] : []),
-    ],
-    url: mondayItemUrl(item.id),
-    timestamp: new Date().toISOString(),
-  };
-}
-
-export function buildCommentEmbed(event: WebhookEvent, item: MondayItem): DiscordEmbed {
-  return {
-    title: `New Comment on: "${item.name}"`,
-    description: `Board: ${event.boardName ?? ""}  |  Group: ${item.group.title}`,
-    color: COLOR_COMMENT,
-    fields: [
-      { name: "Comment", value: event.updateBody?.slice(0, 1024) ?? "—" },
-      { name: "By", value: event.userName ?? "Unknown", inline: true },
-    ],
-    url: mondayItemUrl(item.id),
-    timestamp: new Date().toISOString(),
-  };
-}
-
-export function buildDueDateChangedEmbed(event: WebhookEvent, item: MondayItem): DiscordEmbed {
-  const assignees = formatAssignees(item);
-  const status = extractColumnText(item, config.monday.statusColumnId);
-
-  return {
-    title: `Due Date Changed: "${item.name}"`,
-    description: `Board: ${event.boardName ?? ""}  |  Group: ${item.group.title}`,
-    color: COLOR_DUE_DATE,
-    fields: [
-      { name: "New Due Date", value: formatDiscordDate(event.newValue ?? ""), inline: true },
-      { name: "Previous Due Date", value: formatDiscordDate(event.previousValue ?? ""), inline: true },
-      ...(status ? [{ name: "Status", value: status, inline: true }] : []),
-      { name: "Assigned to", value: assignees, inline: true },
-    ],
-    url: mondayItemUrl(item.id),
-    timestamp: new Date().toISOString(),
-  };
 }
 
 export function buildDailyDigestEmbed(
@@ -143,18 +68,4 @@ export function buildWeeklyDigestEmbed(
     footer: { text: `Week: ${startDate} → ${endDate}` },
     timestamp: new Date().toISOString(),
   };
-}
-
-// Shared event shape passed from webhook handler
-export interface WebhookEvent {
-  type: "create_item" | "create_pulse" | "change_status_column_value" | "change_column_value" | "create_update";
-  itemId: string;
-  boardId: string;
-  boardName?: string;
-  groupId: string;
-  columnId?: string;
-  newValue?: string;
-  previousValue?: string;
-  updateBody?: string;
-  userName?: string;
 }
